@@ -23,7 +23,7 @@ const projects = [
         desc: "Hotel management system for efficient booking and administration.",
         tags: ["Hotel Management", "Java", "React", "MySQL"],
         year: "2025",
-        icon: "solar:building-bold-duotone",
+        icon: "ph:buildings-duotone",
         color: "purple",
         techStack: [
             { icon: "logos:react", delay: 0 },
@@ -36,7 +36,7 @@ const projects = [
         desc: "Safe and Reliable Online Medication Access (in progress)",
         tags: ["Healthcare", "React", "Node.js", "Express", "Postgres", "In Progress"],
         year: "2026",
-        icon: "solar:medkit-bold-duotone",
+        icon: "ph:first-aid-kit-duotone",
         color: "emerald",
         techStack: [
             { icon: "logos:react", delay: 0 },
@@ -68,26 +68,29 @@ const OrbitingIcon = ({ icon, delay, radius = 40 }) => {
 // Better Orbit Implementation
 const OrbitSystem = ({ techStack }) => {
     return (
-        <div className="absolute top-8 right-8 w-24 h-24  hidden md:flex items-center justify-center pointer-events-none">
+        <div className="absolute top-8 right-8 w-28 h-28 hidden md:flex items-center justify-center pointer-events-none">
             {/* Orbits Rings */}
-            <div className="absolute inset-0 border border-white/5 rounded-full"></div>
-            <div className="absolute inset-4 border border-white/5 rounded-full"></div>
+            <div className="absolute inset-0 border border-neutral-300 dark:border-white/5 rounded-full"></div>
+            <div className="absolute inset-4 border border-neutral-300 dark:border-white/5 rounded-full"></div>
 
-            {techStack.map((tech, i) => (
-                <motion.div
-                    key={i}
-                    className="absolute w-full h-full"
-                    animate={{ rotate: 360 }}
-                    transition={{ duration: 10, repeat: Infinity, ease: "linear", delay: -tech.delay }}
-                >
-                    <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 bg-neutral-900/90 border border-white/10 rounded-full flex items-center justify-center shadow-lg transform -rotate-0">
-                        {/* Counter rotate icon to keep it upright if needed, but rotating might look cool too */}
-                        <motion.div animate={{ rotate: -360 }} transition={{ duration: 10, repeat: Infinity, ease: "linear", delay: -tech.delay }}>
-                            <iconify-icon icon={tech.icon} width="16"></iconify-icon>
-                        </motion.div>
-                    </div>
-                </motion.div>
-            ))}
+            {techStack.map((tech, i) => {
+                const calculatedDelay = (10 / techStack.length) * i;
+                return (
+                    <motion.div
+                        key={i}
+                        className="absolute w-full h-full"
+                        animate={{ rotate: 360 }}
+                        transition={{ duration: 10, repeat: Infinity, ease: "linear", delay: -calculatedDelay }}
+                    >
+                        <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 bg-white dark:bg-neutral-900/90 border border-neutral-300 dark:border-white/10 rounded-full flex items-center justify-center shadow-lg transform -rotate-0">
+                            {/* Counter rotate icon to keep it upright if needed, but rotating might look cool too */}
+                            <motion.div animate={{ rotate: -360 }} transition={{ duration: 10, repeat: Infinity, ease: "linear", delay: -calculatedDelay }}>
+                                <iconify-icon icon={tech.icon} width="16"></iconify-icon>
+                            </motion.div>
+                        </div>
+                    </motion.div>
+                );
+            })}
         </div>
     )
 }
