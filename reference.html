@@ -1,0 +1,657 @@
+<html lang="en" class="scroll-smooth"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jbril Muhamed | Frontend Developer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&amp;display=swap" rel="stylesheet">
+    
+    <style>
+        /* Base styles */
+        body { font-family: 'Inter', sans-serif; cursor: default; background-color: #050505; color: #d4d4d4; }
+        
+        /* Hide scrollbar */
+        ::-webkit-scrollbar { width: 0px; background: transparent; }
+        html { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* ANIMATION 1: SVG Path Drawing */
+        .path {
+            stroke-dasharray: 2000;
+            stroke-dashoffset: 2000;
+            fill-opacity: 0;
+        }
+        .draw-active .path {
+            stroke-dashoffset: 0;
+            fill-opacity: 1;
+            transition: stroke-dashoffset 2.5s ease-in-out, fill-opacity 1s ease-in-out 2s;
+        }
+
+        /* ANIMATION 2: Curtain Reveal */
+        .panel {
+            transform: translateY(0);
+            will-change: transform;
+        }
+        .curtain-active .panel {
+            transform: translateY(-100%);
+            transition: transform 1s cubic-bezier(0.76, 0, 0.24, 1);
+            transition-delay: calc(var(--i) * 100ms);
+        }
+
+        /* ANIMATION 3: Menu Overlay */
+        #menu-overlay {
+            clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
+            transition: clip-path 0.8s cubic-bezier(0.76, 0, 0.24, 1);
+        }
+        #menu-overlay.menu-open {
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+        }
+        .menu-link {
+            transform: translateY(100%);
+            opacity: 0;
+            transition: transform 0.5s ease, opacity 0.5s ease;
+        }
+        .menu-open .menu-link {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* ANIMATION 4: Sticky Slides */
+        .sticky-slide {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            min-height: 700px;
+            width: 100%;
+            overflow: hidden;
+            box-shadow: 0 -1px 0 rgba(255,255,255,0.05);
+        }
+
+        /* Utility */
+        .glass {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-solid {
+            background: #0a0a0a;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* Colorful Glows */
+        .glow-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* 3D Cards Perspective */
+        .perspective-container {
+            perspective: 1000px;
+        }
+        .card-3d {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            transform-style: preserve-3d;
+        }
+        .card-3d:hover {
+            transform: translateY(-5px) rotateX(2deg) rotateY(2deg);
+        }
+
+        /* Timeline Dots */
+        .timeline-dot { transition: all 0.3s ease; }
+        .dot-inner { transition: all 0.3s ease; }
+
+        ::selection { background: rgba(56, 189, 248, 0.3); color: #fff; }
+    </style>
+    
+    <script>
+        // Configure Tailwind for 3D transforms
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        neutral: {
+                            950: '#0a0a0a',
+                        }
+                    }
+                }
+            },
+            plugins: [
+                function({ addUtilities }) {
+                    addUtilities({
+                        '.perspective-1000': { 'perspective': '1000px' },
+                        '.transform-style-3d': { 'transform-style': 'preserve-3d' },
+                        '.backface-hidden': { 'backface-visibility': 'hidden' },
+                    })
+                }
+            ]
+        };
+    </script>
+</head>
+<body class="bg-[#050505] text-neutral-300 antialiased overflow-x-hidden">
+
+    <!-- BACKGROUND LIGHTS & GRID -->
+    <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden bg-[#050505]">
+        <div class="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] z-0"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-transparent z-0"></div>
+
+        <div class="glow-blob bg-blue-600 w-[500px] h-[500px] -top-20 -right-20 animate-pulse" style="animation-duration: 10s;"></div>
+        <div class="glow-blob bg-purple-600 w-[600px] h-[600px] -bottom-40 -left-20 opacity-20"></div>
+        <div class="glow-blob bg-cyan-500 w-[300px] h-[300px] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-10"></div>
+    </div>
+
+    <!-- CURTAIN OVERLAY -->
+    <div id="curtain" class="fixed inset-0 z-[100] flex w-full h-full pointer-events-none">
+        <div class="panel w-1/5 h-full bg-neutral-950 border-r border-neutral-900" style="--i: 0"></div>
+        <div class="panel w-1/5 h-full bg-neutral-950 border-r border-neutral-900" style="--i: 1"></div>
+        <div class="panel w-1/5 h-full bg-neutral-950 border-r border-neutral-900" style="--i: 2"></div>
+        <div class="panel w-1/5 h-full bg-neutral-950 border-r border-neutral-900" style="--i: 3"></div>
+        <div class="panel w-1/5 h-full bg-neutral-950" style="--i: 4"></div>
+    </div>
+
+    <!-- MENU OVERLAY -->
+    <div id="menu-overlay" class="fixed inset-0 z-[90] bg-[#080808] flex flex-col">
+        <div class="relative z-10 w-full px-6 py-6 flex justify-between items-center border-b border-neutral-900">
+            <div class="uppercase tracking-tighter text-sm font-medium text-white">JM—Studio</div>
+            <button id="close-menu" class="text-white hover:text-neutral-400 transition-colors">
+                <iconify-icon icon="solar:close-circle-linear" width="32" stroke-width="1.5"></iconify-icon>
+            </button>
+        </div>
+
+        <div class="relative z-10 flex flex-col justify-center items-center h-full space-y-8">
+            <a href="#work" class="menu-link text-5xl md:text-7xl font-light tracking-tight text-neutral-400 hover:text-white transition-colors" style="transition-delay: 100ms;" onclick="closeMenu()">Work</a>
+            <a href="#services" class="menu-link text-5xl md:text-7xl font-light tracking-tight text-neutral-400 hover:text-white transition-colors" style="transition-delay: 200ms;" onclick="closeMenu()">Services</a>
+            <a href="#stack" class="menu-link text-5xl md:text-7xl font-light tracking-tight text-neutral-400 hover:text-white transition-colors" style="transition-delay: 300ms;" onclick="closeMenu()">Stack</a>
+            <a href="#contact" class="menu-link text-5xl md:text-7xl font-light tracking-tight text-neutral-400 hover:text-white transition-colors" style="transition-delay: 400ms;" onclick="closeMenu()">Contact</a>
+        </div>
+    </div>
+
+    <!-- NAVIGATION -->
+    <nav class="fixed top-0 left-0 w-full z-50 px-6 py-6 flex justify-between items-center mix-blend-difference text-white">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded bg-white text-black flex items-center justify-center font-bold tracking-tighter text-xs">JM</div>
+            <span class="hidden md:block uppercase tracking-tighter text-xs font-medium opacity-80">Jbril Muhamed</span>
+        </div>
+        <button id="open-menu" class="group flex items-center gap-2 text-xs font-normal tracking-wide text-neutral-300 hover:text-white transition-colors">
+            <span class="uppercase">Menu</span>
+            <div class="space-y-1.5">
+                <span class="block w-6 h-px bg-current group-hover:w-4 transition-all duration-300"></span>
+                <span class="block w-6 h-px bg-current group-hover:w-8 transition-all duration-300"></span>
+            </div>
+        </button>
+    </nav>
+
+    <main class="relative w-full z-10">
+
+        <!-- 1. HERO (Sticky) -->
+        <section class="sticky-slide flex flex-col bg-transparent relative items-center justify-center">
+            <div class="relative z-10 text-center max-w-4xl px-4">
+                <div id="svg-container" class="w-24 h-24 mx-auto mb-8 text-white opacity-80 drop-shadow-[0_0_15px_rgba(255,255,255,0.3)]">
+                    <svg viewBox="0 0 100 100" class="w-full h-full overflow-visible">
+                        <path class="path stroke-current" d="M50 10 L90 30 L90 70 L50 90 L10 70 L10 30 Z M50 10 L50 50 M50 50 L90 70 M50 50 L10 70" fill="transparent" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                    </svg>
+                </div>
+                
+                <h1 class="text-6xl md:text-8xl lg:text-9xl font-medium tracking-tighter text-white mb-6 leading-[0.9]">
+                    Frontend <br> <span class="text-transparent bg-clip-text bg-gradient-to-r from-neutral-200 via-neutral-500 to-neutral-200">Visionary.</span>
+                </h1>
+                <p class="text-base md:text-lg text-neutral-400 max-w-lg mx-auto font-light leading-relaxed">
+                    Hello, I'm <span class="text-white">Jbril Muhamed</span>. Transforming complex problems into elegant digital solutions with React &amp; Modern Web Tech.
+                </p>
+            </div>
+            
+            <!-- Scroll Indicator -->
+            <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-50">
+                <span class="text-[10px] uppercase tracking-widest">Scroll</span>
+                <div class="w-px h-12 bg-gradient-to-b from-white to-transparent"></div>
+            </div>
+        </section>
+
+        <!-- 2. WORK (Sticky) -->
+        <section id="work" class="sticky-slide bg-[#050505] z-10 flex flex-col pt-24 px-4 md:px-12 border-t border-white/5">
+            <div class="absolute inset-0 bg-gradient-to-b from-blue-900/5 to-transparent pointer-events-none"></div>
+            
+            <div class="max-w-7xl mx-auto w-full h-full flex flex-col relative z-10">
+                <header class="flex justify-between items-end mb-12 border-b border-neutral-800 pb-4">
+                    <h2 class="text-3xl font-light tracking-tight text-white">Selected Work</h2>
+                    <span class="text-xs text-neutral-500 font-mono">01 — 03</span>
+                </header>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 h-full pb-20 overflow-y-auto">
+                    
+                    <!-- Project 1 -->
+                    <article class="glass rounded-xl p-8 group cursor-pointer hover:border-blue-500/30 transition-colors flex flex-col h-96 justify-between relative overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                        <div class="flex justify-between items-start relative z-10">
+                            <div class="p-3 bg-neutral-900 rounded-lg border border-neutral-800 text-blue-400 group-hover:text-white group-hover:bg-blue-600 transition-colors shadow-[0_0_15px_rgba(59,130,246,0.2)]">
+                                <iconify-icon icon="solar:cart-large-minimalistic-linear" width="24" stroke-width="1.5"></iconify-icon>
+                            </div>
+                            <span class="text-xs font-mono text-neutral-600 group-hover:text-white transition-colors">2024</span>
+                        </div>
+                        <div class="relative z-10">
+                            <h3 class="text-2xl font-medium text-white mb-2 group-hover:translate-x-1 transition-transform">E-Commerce Analytics</h3>
+                            <p class="text-sm text-neutral-500 leading-relaxed mb-4">Real-time dashboard for tracking sales and inventory using React &amp; Node.js.</p>
+                            <div class="flex gap-2">
+                                <span class="text-[10px] px-2 py-1 bg-white/5 rounded border border-white/10 text-neutral-400">React</span>
+                                <span class="text-[10px] px-2 py-1 bg-white/5 rounded border border-white/10 text-neutral-400">Dashboard</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Project 2 -->
+                    <article class="glass rounded-xl p-8 group cursor-pointer hover:border-purple-500/30 transition-colors flex flex-col h-96 justify-between relative overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                        <div class="flex justify-between items-start relative z-10">
+                            <div class="p-3 bg-neutral-900 rounded-lg border border-neutral-800 text-purple-400 group-hover:text-white group-hover:bg-purple-600 transition-colors shadow-[0_0_15px_rgba(168,85,247,0.2)]">
+                                <iconify-icon icon="solar:checklist-minimalistic-linear" width="24" stroke-width="1.5"></iconify-icon>
+                            </div>
+                            <span class="text-xs font-mono text-neutral-600 group-hover:text-white transition-colors">2023</span>
+                        </div>
+                        <div class="relative z-10">
+                            <h3 class="text-2xl font-medium text-white mb-2 group-hover:translate-x-1 transition-transform">Task Management</h3>
+                            <p class="text-sm text-neutral-500 leading-relaxed mb-4">Collaborative tool for remote teams focusing on seamless state management.</p>
+                            <div class="flex gap-2">
+                                <span class="text-[10px] px-2 py-1 bg-white/5 rounded border border-white/10 text-neutral-400">MERN</span>
+                                <span class="text-[10px] px-2 py-1 bg-white/5 rounded border border-white/10 text-neutral-400">UI/UX</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Project 3 -->
+                    <article class="glass rounded-xl p-8 group cursor-pointer hover:border-emerald-500/30 transition-colors flex flex-col h-96 justify-between relative overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                        <div class="flex justify-between items-start relative z-10">
+                            <div class="p-3 bg-neutral-900 rounded-lg border border-neutral-800 text-emerald-400 group-hover:text-white group-hover:bg-emerald-600 transition-colors shadow-[0_0_15px_rgba(16,185,129,0.2)]">
+                                <iconify-icon icon="solar:laptop-minimalistic-linear" width="24" stroke-width="1.5"></iconify-icon>
+                            </div>
+                            <span class="text-xs font-mono text-neutral-600 group-hover:text-white transition-colors">2024</span>
+                        </div>
+                        <div class="relative z-10">
+                            <h3 class="text-2xl font-medium text-white mb-2 group-hover:translate-x-1 transition-transform">Portfolio V2</h3>
+                            <p class="text-sm text-neutral-500 leading-relaxed mb-4">High-performance personal portfolio featuring dark mode and animations.</p>
+                            <div class="flex gap-2">
+                                <span class="text-[10px] px-2 py-1 bg-white/5 rounded border border-white/10 text-neutral-400">Tailwind</span>
+                                <span class="text-[10px] px-2 py-1 bg-white/5 rounded border border-white/10 text-neutral-400">Animation</span>
+                            </div>
+                        </div>
+                    </article>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. STACK (Sticky) -->
+        <section id="stack" class="sticky-slide bg-[#050505] z-20 flex flex-col justify-center px-4 md:px-12 relative overflow-hidden">
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-radial from-neutral-800/20 to-transparent rounded-full blur-3xl pointer-events-none"></div>
+            
+            <div class="max-w-4xl mx-auto w-full relative z-10">
+                <div class="text-center mb-12">
+                     <h2 class="text-3xl md:text-5xl font-light tracking-tight text-white">Technical Stack</h2>
+                     <p class="text-sm text-neutral-500 mt-2">Core technologies &amp; tools I work with.</p>
+                </div>
+               
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <!-- React -->
+                    <div class="group flex flex-col items-center justify-center p-6 rounded-xl border border-neutral-800 bg-neutral-900/40 hover:bg-neutral-900/80 transition-all duration-300 hover:border-[#61DAFB]/50 cursor-pointer hover:shadow-[0_0_20px_rgba(97,218,251,0.2)]">
+                        <iconify-icon icon="logos:react" width="32" class="grayscale group-hover:grayscale-0 transition-all duration-300"></iconify-icon>
+                        <span class="mt-3 text-xs font-medium text-neutral-500 group-hover:text-white transition-colors">React</span>
+                    </div>
+                    <!-- Node -->
+                    <div class="group flex flex-col items-center justify-center p-6 rounded-xl border border-neutral-800 bg-neutral-900/40 hover:bg-neutral-900/80 transition-all duration-300 hover:border-[#339933]/50 cursor-pointer hover:shadow-[0_0_20px_rgba(51,153,51,0.2)]">
+                        <iconify-icon icon="logos:nodejs-icon" width="32" class="grayscale group-hover:grayscale-0 transition-all duration-300"></iconify-icon>
+                        <span class="mt-3 text-xs font-medium text-neutral-500 group-hover:text-white transition-colors">Node.js</span>
+                    </div>
+                    <!-- Tailwind -->
+                    <div class="group flex flex-col items-center justify-center p-6 rounded-xl border border-neutral-800 bg-neutral-900/40 hover:bg-neutral-900/80 transition-all duration-300 hover:border-[#06B6D4]/50 cursor-pointer hover:shadow-[0_0_20px_rgba(6,182,212,0.2)]">
+                        <iconify-icon icon="logos:tailwindcss-icon" width="32" class="grayscale group-hover:grayscale-0 transition-all duration-300"></iconify-icon>
+                        <span class="mt-3 text-xs font-medium text-neutral-500 group-hover:text-white transition-colors">Tailwind</span>
+                    </div>
+                    <!-- MongoDB -->
+                    <div class="group flex flex-col items-center justify-center p-6 rounded-xl border border-neutral-800 bg-neutral-900/40 hover:bg-neutral-900/80 transition-all duration-300 hover:border-[#47A248]/50 cursor-pointer hover:shadow-[0_0_20px_rgba(71,162,72,0.2)]">
+                        <iconify-icon icon="logos:mongodb-icon" width="32" class="grayscale group-hover:grayscale-0 transition-all duration-300"></iconify-icon>
+                        <span class="mt-3 text-xs font-medium text-neutral-500 group-hover:text-white transition-colors">MongoDB</span>
+                    </div>
+                    <!-- JavaScript -->
+                    <div class="group flex flex-col items-center justify-center p-6 rounded-xl border border-neutral-800 bg-neutral-900/40 hover:bg-neutral-900/80 transition-all duration-300 hover:border-[#F7DF1E]/50 cursor-pointer hover:shadow-[0_0_20px_rgba(247,223,30,0.2)]">
+                        <iconify-icon icon="logos:javascript" width="32" class="grayscale group-hover:grayscale-0 transition-all duration-300"></iconify-icon>
+                        <span class="mt-3 text-xs font-medium text-neutral-500 group-hover:text-white transition-colors">JavaScript</span>
+                    </div>
+                    <!-- Figma -->
+                    <div class="group flex flex-col items-center justify-center p-6 rounded-xl border border-neutral-800 bg-neutral-900/40 hover:bg-neutral-900/80 transition-all duration-300 hover:border-[#F24E1E]/50 cursor-pointer hover:shadow-[0_0_20px_rgba(242,78,30,0.2)]">
+                        <iconify-icon icon="logos:figma" width="32" class="grayscale group-hover:grayscale-0 transition-all duration-300"></iconify-icon>
+                        <span class="mt-3 text-xs font-medium text-neutral-500 group-hover:text-white transition-colors">Figma</span>
+                    </div>
+                    <!-- Git -->
+                    <div class="group flex flex-col items-center justify-center p-6 rounded-xl border border-neutral-800 bg-neutral-900/40 hover:bg-neutral-900/80 transition-all duration-300 hover:border-[#F05032]/50 cursor-pointer hover:shadow-[0_0_20px_rgba(240,80,50,0.2)]">
+                        <iconify-icon icon="logos:git-icon" width="32" class="grayscale group-hover:grayscale-0 transition-all duration-300"></iconify-icon>
+                        <span class="mt-3 text-xs font-medium text-neutral-500 group-hover:text-white transition-colors">Git</span>
+                    </div>
+                    <!-- Redux -->
+                    <div class="group flex flex-col items-center justify-center p-6 rounded-xl border border-neutral-800 bg-neutral-900/40 hover:bg-neutral-900/80 transition-all duration-300 hover:border-[#764ABC]/50 cursor-pointer hover:shadow-[0_0_20px_rgba(118,74,188,0.2)]">
+                        <iconify-icon icon="logos:redux" width="32" class="grayscale group-hover:grayscale-0 transition-all duration-300"></iconify-icon>
+                        <span class="mt-3 text-xs font-medium text-neutral-500 group-hover:text-white transition-colors">Redux</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. EXPERIENCE (Normal Scroll) -->
+        <section class="relative z-30 bg-[#050505] py-32 px-4 md:px-12 border-t border-neutral-900">
+            <div class="max-w-4xl mx-auto relative">
+                <div class="absolute -left-20 top-0 w-40 h-40 bg-purple-600/10 blur-[50px] rounded-full pointer-events-none"></div>
+                <h2 class="text-sm font-medium text-neutral-500 uppercase tracking-wider mb-12 relative z-10">Experience</h2>
+                <div class="space-y-0 relative z-10">
+                    <div class="group flex flex-col md:flex-row md:items-center justify-between py-6 border-b border-neutral-900 hover:bg-neutral-900/30 transition-colors px-2 cursor-pointer">
+                        <div class="mb-2 md:mb-0">
+                            <h3 class="text-white font-medium group-hover:text-blue-400 transition-colors">Frontend Developer</h3>
+                            <span class="text-neutral-500 text-sm">Freelance / Contract</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-neutral-500 font-mono text-xs">2024 — Present</span>
+                        </div>
+                    </div>
+                    <div class="group flex flex-col md:flex-row md:items-center justify-between py-6 border-b border-neutral-900 hover:bg-neutral-900/30 transition-colors px-2 cursor-pointer">
+                        <div class="mb-2 md:mb-0">
+                            <h3 class="text-white font-medium group-hover:text-purple-400 transition-colors">Junior Programmer</h3>
+                            <span class="text-neutral-500 text-sm">Development Projects</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-neutral-500 font-mono text-xs">2023 — 2024</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. SERVICES (Normal Scroll) -->
+        <section id="services" class="relative z-30 bg-neutral-950 py-24 px-4 md:px-12 border-t border-neutral-900">
+             <div class="max-w-5xl mx-auto">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-px bg-neutral-900 border border-neutral-900">
+                    <!-- Service 1 -->
+                    <div class="bg-black p-12 hover:bg-neutral-950 transition-colors group relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-20 h-20 bg-blue-500/10 blur-[40px] rounded-full group-hover:bg-blue-500/20 transition-colors"></div>
+                        <div class="w-12 h-12 rounded-lg bg-neutral-900 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 border border-neutral-800 group-hover:border-blue-500/30 group-hover:shadow-[0_0_15px_rgba(59,130,246,0.3)]">
+                            <iconify-icon icon="solar:palette-round-linear" width="24" class="text-neutral-400 group-hover:text-blue-400 transition-colors"></iconify-icon>
+                        </div>
+                        <h3 class="text-lg font-medium text-white mb-2">UI &amp; UX Design</h3>
+                        <p class="text-sm text-neutral-500 leading-relaxed">Crafting intuitive and visually captivating user experiences through thoughtful design principles.</p>
+                    </div>
+                    <!-- Service 2 -->
+                    <div class="bg-black p-12 hover:bg-neutral-950 transition-colors group relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-20 h-20 bg-purple-500/10 blur-[40px] rounded-full group-hover:bg-purple-500/20 transition-colors"></div>
+                        <div class="w-12 h-12 rounded-lg bg-neutral-900 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 border border-neutral-800 group-hover:border-purple-500/30 group-hover:shadow-[0_0_15px_rgba(168,85,247,0.3)]">
+                            <iconify-icon icon="solar:code-circle-linear" width="24" class="text-neutral-400 group-hover:text-purple-400 transition-colors"></iconify-icon>
+                        </div>
+                        <h3 class="text-lg font-medium text-white mb-2">Web Development</h3>
+                        <p class="text-sm text-neutral-500 leading-relaxed">Transforming ideas into functional and dynamic websites through expert development.</p>
+                    </div>
+                    <!-- Service 3 -->
+                    <div class="bg-black p-12 hover:bg-neutral-950 transition-colors group relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-20 h-20 bg-emerald-500/10 blur-[40px] rounded-full group-hover:bg-emerald-500/20 transition-colors"></div>
+                        <div class="w-12 h-12 rounded-lg bg-neutral-900 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 border border-neutral-800 group-hover:border-emerald-500/30 group-hover:shadow-[0_0_15px_rgba(16,185,129,0.3)]">
+                            <iconify-icon icon="solar:branching-paths-down-linear" width="24" class="text-neutral-400 group-hover:text-emerald-400 transition-colors"></iconify-icon>
+                        </div>
+                        <h3 class="text-lg font-medium text-white mb-2">Version Control</h3>
+                        <p class="text-sm text-neutral-500 leading-relaxed">Efficiently managing code and collaboration through Git for streamlined workflows.</p>
+                    </div>
+                    <!-- Service 4 -->
+                    <div class="bg-black p-12 hover:bg-neutral-950 transition-colors group relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-20 h-20 bg-orange-500/10 blur-[40px] rounded-full group-hover:bg-orange-500/20 transition-colors"></div>
+                        <div class="w-12 h-12 rounded-lg bg-neutral-900 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 border border-neutral-800 group-hover:border-orange-500/30 group-hover:shadow-[0_0_15px_rgba(249,115,22,0.3)]">
+                            <iconify-icon icon="solar:layers-minimalistic-linear" width="24" class="text-neutral-400 group-hover:text-orange-400 transition-colors"></iconify-icon>
+                        </div>
+                        <h3 class="text-lg font-medium text-white mb-2">MERN Stack</h3>
+                        <p class="text-sm text-neutral-500 leading-relaxed">Building dynamic web apps with MongoDB, Express, React, and Node.js power.</p>
+                    </div>
+                </div>
+             </div>
+        </section>
+
+        <!-- 6. PROCESS / PATH TRACING (Fixed Animation) -->
+        <section id="process" class="relative z-30 bg-black py-32 px-4 md:px-12 border-t border-neutral-900 overflow-hidden">
+            <div class="max-w-4xl mx-auto">
+                <div class="text-center mb-20">
+                    <h2 class="text-3xl font-medium tracking-tight text-white">The Methodology</h2>
+                    <p class="text-sm text-neutral-500 mt-2">Iterative perfection.</p>
+                </div>
+                <div class="relative grid grid-cols-[50px_1fr] md:grid-cols-[100px_1fr] gap-8">
+                    <div class="relative h-full">
+                        <div id="timeline-track" class="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-px bg-neutral-900"></div>
+                        <div id="timeline-progress" class="absolute left-1/2 -translate-x-1/2 top-0 w-px bg-gradient-to-b from-blue-500 via-purple-500 to-emerald-500 h-0 transition-all duration-75 ease-linear shadow-[0_0_10px_rgba(168,85,247,0.5)]"></div>
+                    </div>
+                    <div class="space-y-32 pb-32">
+                        <div class="timeline-step relative">
+                            <div class="absolute -left-[61px] md:-left-[111px] top-2 w-[21px] h-[21px] bg-black border border-neutral-800 rounded-full flex items-center justify-center z-10 transition-all duration-300 timeline-dot">
+                                <div class="w-1.5 h-1.5 bg-neutral-600 rounded-full transition-colors duration-300 dot-inner"></div>
+                            </div>
+                            <span class="text-xs font-mono text-blue-500 mb-2 block tracking-wider">01 / Strategy</span>
+                            <h3 class="text-xl text-white font-medium mb-3">Discovery &amp; Research</h3>
+                            <p class="text-sm text-neutral-500 leading-relaxed max-w-lg">Analyzing requirements and market fit to create a solid foundation.</p>
+                        </div>
+                        <div class="timeline-step relative">
+                            <div class="absolute -left-[61px] md:-left-[111px] top-2 w-[21px] h-[21px] bg-black border border-neutral-800 rounded-full flex items-center justify-center z-10 transition-all duration-300 timeline-dot">
+                                <div class="w-1.5 h-1.5 bg-neutral-600 rounded-full transition-colors duration-300 dot-inner"></div>
+                            </div>
+                            <span class="text-xs font-mono text-purple-500 mb-2 block tracking-wider">02 / Design</span>
+                            <h3 class="text-xl text-white font-medium mb-3">UI/UX Prototyping</h3>
+                            <p class="text-sm text-neutral-500 leading-relaxed max-w-lg">High-fidelity visual design. We create interactive prototypes to validate flows.</p>
+                        </div>
+                        <div class="timeline-step relative">
+                            <div class="absolute -left-[61px] md:-left-[111px] top-2 w-[21px] h-[21px] bg-black border border-neutral-800 rounded-full flex items-center justify-center z-10 transition-all duration-300 timeline-dot">
+                                <div class="w-1.5 h-1.5 bg-neutral-600 rounded-full transition-colors duration-300 dot-inner"></div>
+                            </div>
+                            <span class="text-xs font-mono text-emerald-500 mb-2 block tracking-wider">03 / Build</span>
+                            <h3 class="text-xl text-white font-medium mb-3">Development</h3>
+                            <p class="text-sm text-neutral-500 leading-relaxed max-w-lg">Clean, typed, and tested code using React and Modern Stack components.</p>
+                        </div>
+                        <div class="timeline-step relative">
+                            <div class="absolute -left-[61px] md:-left-[111px] top-2 w-[21px] h-[21px] bg-black border border-neutral-800 rounded-full flex items-center justify-center z-10 transition-all duration-300 timeline-dot">
+                                <div class="w-1.5 h-1.5 bg-neutral-600 rounded-full transition-colors duration-300 dot-inner"></div>
+                            </div>
+                            <span class="text-xs font-mono text-neutral-400 mb-2 block tracking-wider">04 / Deploy</span>
+                            <h3 class="text-xl text-white font-medium mb-3">Launch</h3>
+                            <p class="text-sm text-neutral-500 leading-relaxed max-w-lg">Deployment to production with monitoring and optimization.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. PHILOSOPHY (Video Background + 3D Cards) -->
+        <section id="philosophy" class="relative z-30 py-32 px-4 md:px-12 border-t border-neutral-900 overflow-hidden min-h-[90vh] flex items-center justify-center">
+            
+            <!-- Video Background -->
+            <div class="absolute inset-0 z-0">
+                <video autoplay="" loop="" muted="" playsinline="" class="w-full h-full object-cover opacity-20 grayscale contrast-125">
+                    <source src="https://assets.mixkit.co/videos/preview/mixkit-abstract-technology-white-lines-2826-large.mp4" type="video/mp4">
+                    <div class="w-full h-full bg-neutral-900"></div>
+                </video>
+                <div class="absolute inset-0 bg-gradient-to-b from-[#050505] via-[#050505]/60 to-[#050505] z-10"></div>
+            </div>
+
+            <div class="max-w-7xl mx-auto relative z-20 w-full perspective-container">
+                <div class="text-center mb-24">
+                     <h2 class="text-4xl md:text-6xl font-medium tracking-tight text-white mb-6 mix-blend-overlay">Design Philosophy</h2>
+                     <p class="text-neutral-400 max-w-md mx-auto text-sm">Principles that guide every pixel and line of code.</p>
+                </div>
+                
+                <div id="spotlight-grid" class="grid grid-cols-1 md:grid-cols-3 gap-8 w-full">
+                    
+                    <!-- Card 1 -->
+                    <div class="spotlight-card card-3d group relative h-80 rounded-3xl bg-white/[0.03] border border-white/20 backdrop-blur-xl p-8 flex flex-col justify-between overflow-hidden hover:bg-white/[0.06] shadow-[0_8px_32px_0_rgba(0,0,0,0.36)]">
+                        <div class="absolute -top-10 -right-10 w-40 h-40 bg-white/5 blur-[50px] rounded-full group-hover:bg-white/10 transition-colors"></div>
+                        <div class="relative z-10">
+                            <iconify-icon icon="solar:minus-circle-linear" width="40" class="text-white/80"></iconify-icon>
+                        </div>
+                        <div class="relative z-10">
+                            <h3 class="text-2xl text-white font-medium mb-3 tracking-tight">Minimalism</h3>
+                            <p class="text-sm text-neutral-300 leading-relaxed font-light">Reducing complexity to focus on what matters. Every element serves a specific purpose.</p>
+                        </div>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div class="spotlight-card card-3d group relative h-80 rounded-3xl bg-white/[0.03] border border-white/20 backdrop-blur-xl p-8 flex flex-col justify-between overflow-hidden hover:bg-white/[0.06] shadow-[0_8px_32px_0_rgba(0,0,0,0.36)]">
+                         <div class="absolute -top-10 -right-10 w-40 h-40 bg-white/5 blur-[50px] rounded-full group-hover:bg-white/10 transition-colors"></div>
+                        <div class="relative z-10">
+                            <iconify-icon icon="solar:maximize-square-minimalistic-linear" width="40" class="text-white/80"></iconify-icon>
+                        </div>
+                        <div class="relative z-10">
+                            <h3 class="text-2xl text-white font-medium mb-3 tracking-tight">Scalability</h3>
+                            <p class="text-sm text-neutral-300 leading-relaxed font-light">Systems designed to grow without friction. Future-proof codebases that adapt.</p>
+                        </div>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div class="spotlight-card card-3d group relative h-80 rounded-3xl bg-white/[0.03] border border-white/20 backdrop-blur-xl p-8 flex flex-col justify-between overflow-hidden hover:bg-white/[0.06] shadow-[0_8px_32px_0_rgba(0,0,0,0.36)]">
+                         <div class="absolute -top-10 -right-10 w-40 h-40 bg-white/5 blur-[50px] rounded-full group-hover:bg-white/10 transition-colors"></div>
+                        <div class="relative z-10">
+                            <iconify-icon icon="solar:graph-up-linear" width="40" class="text-white/80"></iconify-icon>
+                        </div>
+                        <div class="relative z-10">
+                            <h3 class="text-2xl text-white font-medium mb-3 tracking-tight">Performance</h3>
+                            <p class="text-sm text-neutral-300 leading-relaxed font-light">Optimizing every byte for instant load times, ensuring a seamless experience.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. CONTACT -->
+        <section id="contact" class="relative z-30 bg-black pt-24 pb-12 px-4 border-t border-neutral-900">
+             <div class="max-w-2xl mx-auto">
+                <div class="glass-solid p-10 md:p-12 rounded-2xl shadow-2xl shadow-purple-900/10 border border-neutral-800 relative overflow-hidden">
+                    <div class="absolute -top-10 -right-10 w-32 h-32 bg-purple-600/20 blur-[50px] rounded-full pointer-events-none"></div>
+                    
+                    <div class="text-center mb-10 relative z-10">
+                        <h2 class="text-3xl font-medium tracking-tight text-white mb-3">Get In Touch</h2>
+                        <p class="text-sm text-neutral-400">Have a question or collaboration idea? Reach out.</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 relative z-10 mb-8">
+                        <a href="mailto:jemud9090@gmail.com" class="flex flex-col items-center justify-center p-4 rounded-xl bg-neutral-900/50 hover:bg-neutral-800 transition-all border border-neutral-800 hover:border-neutral-700 group">
+                            <iconify-icon icon="solar:letter-linear" width="24" class="text-neutral-400 group-hover:text-white mb-2"></iconify-icon>
+                            <span class="text-[10px] uppercase tracking-wider text-neutral-500">Email</span>
+                        </a>
+                        <a href="tel:+251920316019" class="flex flex-col items-center justify-center p-4 rounded-xl bg-neutral-900/50 hover:bg-neutral-800 transition-all border border-neutral-800 hover:border-neutral-700 group">
+                            <iconify-icon icon="solar:phone-calling-linear" width="24" class="text-neutral-400 group-hover:text-white mb-2"></iconify-icon>
+                            <span class="text-[10px] uppercase tracking-wider text-neutral-500">Phone</span>
+                        </a>
+                        <a href="https://t.me/@JbrilMuhamed" target="_blank" class="flex flex-col items-center justify-center p-4 rounded-xl bg-neutral-900/50 hover:bg-neutral-800 transition-all border border-neutral-800 hover:border-neutral-700 group">
+                            <iconify-icon icon="logos:telegram" width="24" class="grayscale group-hover:grayscale-0 transition-all mb-2"></iconify-icon>
+                            <span class="text-[10px] uppercase tracking-wider text-neutral-500">Telegram</span>
+                        </a>
+                        <a href="https://github.com/jbril-muhamed" target="_blank" class="flex flex-col items-center justify-center p-4 rounded-xl bg-neutral-900/50 hover:bg-neutral-800 transition-all border border-neutral-800 hover:border-neutral-700 group">
+                            <iconify-icon icon="logos:github-icon" width="24" class="grayscale group-hover:grayscale-0 transition-all mb-2"></iconify-icon>
+                            <span class="text-[10px] uppercase tracking-wider text-neutral-500">GitHub</span>
+                        </a>
+                    </div>
+                </div>
+                
+                <footer class="mt-16 text-center text-xs text-neutral-600 flex flex-col md:flex-row justify-between items-center px-4">
+                    <span>© 2025 Jbril Muhamed</span>
+                    <div class="flex gap-4 mt-4 md:mt-0">
+                        <span>Frontend Developer</span>
+                        <span>UI/UX Designer</span>
+                    </div>
+                </footer>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. Initial Curtain & Hero Animation
+            const curtain = document.getElementById('curtain');
+            const svgContainer = document.getElementById('svg-container');
+            
+            setTimeout(() => {
+                curtain.classList.add('curtain-active');
+                setTimeout(() => { 
+                    if(svgContainer) svgContainer.classList.add('draw-active'); 
+                }, 800);
+            }, 500);
+
+            // 2. MENU TOGGLE LOGIC
+            const menuOverlay = document.getElementById('menu-overlay');
+            const openMenuBtn = document.getElementById('open-menu');
+            const closeMenuBtn = document.getElementById('close-menu');
+
+            function toggleMenu() {
+                menuOverlay.classList.toggle('menu-open');
+                document.body.style.overflow = menuOverlay.classList.contains('menu-open') ? 'hidden' : '';
+            }
+            
+            window.closeMenu = function() {
+                menuOverlay.classList.remove('menu-open');
+                document.body.style.overflow = '';
+            }
+
+            if(openMenuBtn) openMenuBtn.addEventListener('click', toggleMenu);
+            if(closeMenuBtn) closeMenuBtn.addEventListener('click', toggleMenu);
+
+            // 3. Timeline Animation Logic
+            const processSection = document.getElementById('process');
+            const timelineProgress = document.getElementById('timeline-progress');
+            const steps = document.querySelectorAll('.timeline-step');
+            const track = document.getElementById('timeline-track');
+
+            function updateTimeline() {
+                if (!processSection || !timelineProgress || !track) return;
+
+                const rect = track.getBoundingClientRect();
+                const windowHeight = window.innerHeight;
+                const viewportCenter = windowHeight / 2;
+                const distFromTop = viewportCenter - rect.top;
+                const totalHeight = rect.height;
+
+                let percentage = (distFromTop / totalHeight) * 100;
+                percentage = Math.max(0, Math.min(percentage, 100));
+                
+                timelineProgress.style.height = `${percentage}%`;
+
+                steps.forEach((step) => {
+                    const dot = step.querySelector('.timeline-dot');
+                    const inner = step.querySelector('.dot-inner');
+                    const stepRect = step.getBoundingClientRect();
+                    
+                    if (stepRect.top < viewportCenter) {
+                        dot.style.borderColor = '#fff';
+                        dot.style.backgroundColor = '#fff';
+                        dot.style.boxShadow = '0 0 15px rgba(255,255,255,0.6)';
+                        inner.style.backgroundColor = '#000';
+                    } else {
+                        dot.style.borderColor = '#262626';
+                        dot.style.backgroundColor = '#000';
+                        dot.style.boxShadow = 'none';
+                        inner.style.backgroundColor = '#525252';
+                    }
+                });
+            }
+
+            window.addEventListener('scroll', updateTimeline);
+            window.addEventListener('resize', updateTimeline);
+
+            // 4. Spotlight Effect for Cards
+            const grid = document.getElementById('spotlight-grid');
+            const cards = document.querySelectorAll('.spotlight-card');
+
+            if (grid) {
+                grid.addEventListener('mousemove', (e) => {
+                    cards.forEach((card) => {
+                        const rect = card.getBoundingClientRect();
+                        const x = e.clientX - rect.left;
+                        const y = e.clientY - rect.top;
+                        // CSS vars can be used if we added specific spotlight glow CSS, 
+                        // but the current hover effects are already robust.
+                    });
+                });
+            }
+        });
+    </script>
+
+</body></html>

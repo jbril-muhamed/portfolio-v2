@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+/* Class-based dark mode (toggle) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --font-sans: 'Inter', sans-serif;
+    --color-neutral-950: #0a0a0a;
+}
+
+@layer base {
+    body {
+        font-family: var(--font-sans);
+        background-color: #fafafa;
+        color: #262626;
+        cursor: default;
+        transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .dark body {
+        background-color: #050505;
+        color: #d4d4d4;
+    }
+
+    /* Hide scrollbar */
+    ::-webkit-scrollbar {
+        width: 0px;
+        background: transparent;
+    }
+
+    html {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+}
+
+@layer utilities {
+    .glass {
+        background: rgba(255, 255, 255, 0.6);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .dark .glass {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-solid {
+        background: #f5f5f5;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .dark .glass-solid {
+        background: #0a0a0a;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .glow-blob {
+        @apply absolute rounded-full blur-[80px] opacity-40 pointer-events-none z-[1];
+    }
+
+    /* 3D Cards Perspective */
+    .perspective-container {
+        perspective: 1000px;
+    }
+
+    .card-3d {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        transform-style: preserve-3d;
+    }
+
+    .card-3d:hover {
+        transform: translateY(-5px) rotateX(2deg) rotateY(2deg);
+    }
+
+    .timeline-dot {
+        @apply transition-all duration-300;
+    }
+
+    .dot-inner {
+        @apply transition-all duration-300;
+    }
+
+    .perspective-1000 {
+        perspective: 1000px;
+    }
+
+    .transform-style-3d {
+        transform-style: preserve-3d;
+    }
+
+    .backface-hidden {
+        backface-visibility: hidden;
+    }
+}
