@@ -46,7 +46,7 @@ const Contact = () => {
                             <span className="text-sm text-neutral-600 dark:text-neutral-400 group-hover:text-neutral-900 dark:group-hover:text-white">Email Me</span>
                         </a>
                         <a href="https://github.com/jbril-muhamed" target="_blank" className="flex items-center gap-3 p-4 rounded-xl bg-white dark:bg-neutral-900/50 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-all border border-neutral-200 dark:border-neutral-800 hover:border-purple-500/50 dark:hover:border-purple-500/30 group shadow-sm dark:shadow-none">
-                            <iconify-icon icon="logos:github-icon" width="24" class="grayscale group-hover:grayscale-0 transition-all mb-0"></iconify-icon>
+                            <iconify-icon icon="logos:github-icon" width="24" class="grayscale-0 md:grayscale group-hover:grayscale-0 transition-all mb-0"></iconify-icon>
                             <span className="text-sm text-neutral-600 dark:text-neutral-400 group-hover:text-neutral-900 dark:group-hover:text-white">GitHub</span>
                         </a>
                         <a href="tel:+251920316019" className="flex items-center gap-3 p-4 rounded-xl bg-white dark:bg-neutral-900/50 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-all border border-neutral-200 dark:border-neutral-800 hover:border-blue-500/50 dark:hover:border-blue-500/30 group shadow-sm dark:shadow-none">
@@ -54,7 +54,7 @@ const Contact = () => {
                             <span className="text-sm text-neutral-600 dark:text-neutral-400 group-hover:text-neutral-900 dark:group-hover:text-white">Call Me</span>
                         </a>
                         <a href="https://t.me/@JbrilMuhamed" target="_blank" className="flex items-center gap-3 p-4 rounded-xl bg-white dark:bg-neutral-900/50 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-all border border-neutral-200 dark:border-neutral-800 hover:border-sky-500/50 dark:hover:border-sky-500/30 group shadow-sm dark:shadow-none">
-                            <iconify-icon icon="logos:telegram" width="24" class="grayscale group-hover:grayscale-0 transition-all mb-0"></iconify-icon>
+                            <iconify-icon icon="logos:telegram" width="24" class="grayscale-0 md:grayscale group-hover:grayscale-0 transition-all mb-0"></iconify-icon>
                             <span className="text-sm text-neutral-600 dark:text-neutral-400 group-hover:text-neutral-900 dark:group-hover:text-white">Telegram</span>
                         </a>
                     </div>

@@ -74,7 +74,7 @@ const Stack = () => {
                                 {layer.skills.map((tech, index) => (
                                     <FloatingElement key={tech.name} delay={index * 0.1 + layerIndex * 0.2} duration={4} yOffset={5}>
                                         <div className="group flex flex-col items-center justify-center p-6 rounded-xl border border-neutral-300 dark:border-neutral-800 bg-white/60 dark:bg-neutral-900/40 hover:bg-neutral-200/80 dark:hover:bg-neutral-900/80 transition-all duration-300 hover:border-neutral-400 dark:hover:border-white/20 cursor-pointer hover:shadow-md dark:hover:shadow-[0_0_20px_rgba(255,255,255,0.05)] backdrop-blur-sm">
-                                            <iconify-icon icon={tech.icon} width="32" class="grayscale group-hover:grayscale-0 transition-all duration-300"></iconify-icon>
+                                            <iconify-icon icon={tech.icon} width="32" class="grayscale-0 md:grayscale group-hover:grayscale-0 transition-all duration-300"></iconify-icon>
                                             <span className="mt-3 text-xs font-medium text-neutral-600 dark:text-neutral-500 group-hover:text-neutral-900 dark:group-hover:text-white transition-colors">{tech.name}</span>
                                         </div>
                                     </FloatingElement>
